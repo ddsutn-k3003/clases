@@ -17,6 +17,7 @@ const props = withDefaults(
     obj?: boolean
     compact?: boolean
     tone?: 'rosa' | 'gris' | 'azul'
+    hl?: boolean
   }>(),
   { w: 280, attrs: () => [], methods: () => [], tone: 'rosa' },
 )
@@ -33,14 +34,13 @@ const h = computed(() => nameH.value + attrsH.value + methodsH.value)
 const reg = inject<Record<string, any>>('umlRegistry', {})
 reg[props.id ?? props.name] = computed(() => ({ x: X.value, y: Y.value, w: W.value, h: h.value }))
 
-const colors = computed(
-  () =>
+const colors = computed(() =>
+  props.hl ? { fill: '#f6cfd5', stroke: '#b4182d' } :
     ({
       rosa: { fill: '#fbe9eb', stroke: '#7a1f2b' },
       gris: { fill: '#f1efef', stroke: '#3b3b3f' },
       azul: { fill: '#e3eef8', stroke: '#1f4e79' },
-    })[props.tone],
-)
+    })[props.tone])
 const member = (m: string) => ({ text: m.replace(/ \{static\}$/, ''), static: / \{static\}$/.test(m) })
 </script>
 

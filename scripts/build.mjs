@@ -35,8 +35,9 @@ for (const c of clases) {
   })
   if (r.status !== 0) process.exit(r.status ?? 1)
 
-  // El apunte (PDF) se genera aparte con `npm run apunte -- C01` y se sube al repositorio.
+  // El apunte y la práctica (PDF) se generan aparte con `npm run apunte -- C01` y se sube al repositorio.
   if (c.apunte) copyFileSync(c.apunte, join(out, 'apunte.pdf'))
+  if (c.practica) copyFileSync(c.practica, join(out, 'practica.pdf'))
 
   if (withPdf) {
     // Un PDF que falla no debe impedir publicar el sitio.
@@ -57,9 +58,9 @@ const manifiesto = todas
     id: c.id,
     num: c.num,
     title: c.title,
-    variantOf: c.variantOf,
     slides: `${c.id}/`,
     apunte: c.apunte ? `${c.id}/apunte.pdf` : null,
+    practica: c.practica ? `${c.id}/practica.pdf` : null,
     pdf: existsSync(join(dist, c.id, 'diapositivas.pdf')) ? `${c.id}/diapositivas.pdf` : null,
   }))
 writeFileSync(join(dist, 'classes.json'), JSON.stringify({ generated: new Date().toISOString(), classes: manifiesto }, null, 2))

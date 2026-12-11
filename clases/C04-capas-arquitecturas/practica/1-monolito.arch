@@ -1,0 +1,21 @@
+# Práctica · Clase 4 · Desafío 1: ReservaCancha, un monolito
+client Jugadores
+  rate: 3
+  mix: /reservas x3, /canchas x5
+
+client Administración
+  rate: 1
+  mix: /reportes
+
+service App ReservaCancha
+  capacity: 4
+  processingTime: 500ms
+  queueMax: 10
+
+database DB Reservas
+  capacity: 8
+  processingTime: 100ms
+
+Jugadores --> App ReservaCancha
+Administración --> App ReservaCancha
+App ReservaCancha --> DB Reservas

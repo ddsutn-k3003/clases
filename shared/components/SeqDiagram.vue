@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // Diagrama de secuencia UML animado: cada mensaje aparece con un clic (el mensaje i con el clic i + 1).
-// participants: [{ id, label, actor? }]
+// participants: [{ id, label, actor?, layer? }]  (layer: la capa, en cursiva arriba de la cabecera)
 // messages: [{ from, to, text, kind?: 'sync' | 'async' | 'return' | 'create', destroy? }]  (from === to es un mensaje a sí mismo)
 // activations: [{ p, from, to }]  (índices de mensajes)
 // fragments: [{ op, guard, from, to, p1, p2 }]  (índices de mensajes y de participantes)
 import { computed } from 'vue'
 
-type P = { id: string; label: string; actor?: boolean }
+type P = { id: string; label: string; actor?: boolean; layer?: string }
 type M = { from: string; to: string; text: string; kind?: 'sync' | 'async' | 'return' | 'create'; destroy?: boolean }
 type A = { p: string; from: number; to: number }
 type F = { op: string; guard?: string; from: number; to: number; p1: string; p2: string }
@@ -20,9 +20,23 @@ const uid = 's' + Math.random().toString(36).slice(2, 8)
 const HEAD = 104
 const colW = computed(() => props.w / props.participants.length)
 const px = (id: string) => colW.value * (props.participants.findIndex((p) => p.id === id) + 0.5)
-const rowY = (i: number) => HEAD + 52 + i * props.rowH
+// una creación necesita aire arriba: su rótulo va por encima de la cabecera nueva
+const CREATE_GAP = 30
+const rowY = (i: number) => {
+  let extra = 0
+  // y aire abajo, para que el rótulo siguiente no pise la cabecera (solo con filas bajas)
+  const after = Math.max(0, 70 - props.rowH)
+  for (let j = 0; j <= Math.min(i, props.messages.length - 1); j++) {
+    if (props.messages[j].kind === 'create') extra += CREATE_GAP
+    if (j < i && props.messages[j].kind === 'create') extra += after
+  }
+  return HEAD + 52 + i * props.rowH + extra
+}
+const top = computed(() => (props.participants.some((p) => p.layer) ? 34 : 0))
 const hTotal = computed(() => rowY(props.messages.length) + 20)
 const boxW = computed(() => Math.min(colW.value - 16, 230))
+// achica la letra de una cabecera que no entra en su caja
+const headSize = (label?: string) => Math.min(props.labelSize, (boxW.value - 18) / (Math.max(1, (label ?? '').length) * 0.6))
 const click = (i: number) => props.startClick + i
 
 const created = computed(() => {
@@ -56,7 +70,11 @@ const geom = (m: M, i: number) => {
   const dir = b > a ? 1 : -1
   const x1 = a + dir * 9
   let x2 = b - dir * 9
-  if (m.kind === 'create') x2 = b - dir * (boxW.value / 2)
+  if (m.kind === 'create') {
+    // el rótulo de una creación se pega al origen, para no quedar debajo de la cabecera nueva
+    x2 = b - dir * (boxW.value / 2)
+    return { self: false, d: `M${x1} ${y} L${x2} ${y}`, tx: x1 + dir * 12, ty: y - 40, y, anchor: dir > 0 ? 'start' : 'end' }
+  }
   return { self: false, d: `M${x1} ${y} L${x2} ${y}`, tx: (x1 + x2) / 2, ty: y - 14, y }
 }
 const dash = (m: M) => (m.kind === 'return' || m.kind === 'create' ? '12 9' : undefined)
@@ -70,7 +88,7 @@ const frag = (f: F) => {
 </script>
 
 <template>
-  <svg class="uml" :viewBox="`0 0 ${w} ${hTotal}`" xmlns="http://www.w3.org/2000/svg">
+  <svg class="uml" :viewBox="`0 ${-top} ${w} ${hTotal + top}`" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker :id="`${uid}-a`" viewBox="0 0 26 26" refX="24" refY="13" markerWidth="26" markerHeight="26" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M3 3 L24 13 L3 23" fill="none" stroke="#3b3b3f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
@@ -79,6 +97,9 @@ const frag = (f: F) => {
         <path d="M3 3 L24 13 L3 23 Z" fill="#3b3b3f" stroke="#3b3b3f" stroke-width="3" stroke-linejoin="round" />
       </marker>
     </defs>
+
+    <!-- capa de cada participante -->
+    <text v-for="p in participants.filter((x) => x.layer)" :key="'l' + p.id" :x="px(p.id)" y="-10" text-anchor="middle" class="t-lbl" style="font-style: italic; fill: #b4182d; font-weight: 600">«{{ p.layer }}»</text>
 
     <!-- líneas de vida y cabeceras -->
     <g v-for="p in participants" :key="p.id">
@@ -90,7 +111,7 @@ const frag = (f: F) => {
         </template>
         <template v-else>
           <rect :x="px(p.id) - boxW / 2" y="6" :width="boxW" height="58" rx="8" fill="#fbe9eb" stroke="#7a1f2b" stroke-width="3.5" />
-          <text :x="px(p.id)" y="44" text-anchor="middle" class="t-name" :style="{ fontSize: labelSize + 'px' }">{{ p.label }}</text>
+          <text :x="px(p.id)" y="44" text-anchor="middle" class="t-name" :style="{ fontSize: headSize(p.label) + 'px' }">{{ p.label }}</text>
         </template>
       </g>
       <!-- la línea de vida de un objeto creado aparece junto con el mensaje que lo crea -->
@@ -125,7 +146,7 @@ const frag = (f: F) => {
       <!-- cabecera de un objeto creado -->
       <g v-if="m.kind === 'create'">
         <rect :x="px(m.to) - boxW / 2" :y="rowY(i) - 31" :width="boxW" height="62" rx="8" fill="#fbe9eb" stroke="#7a1f2b" stroke-width="3.5" />
-        <text :x="px(m.to)" :y="rowY(i) + 9" text-anchor="middle" class="t-name" :style="{ fontSize: labelSize + 'px' }">{{ participants.find((p) => p.id === m.to)?.label }}</text>
+        <text :x="px(m.to)" :y="rowY(i) + 9" text-anchor="middle" class="t-name" :style="{ fontSize: headSize(participants.find((p) => p.id === m.to)?.label) + 'px' }">{{ participants.find((p) => p.id === m.to)?.label }}</text>
       </g>
       <path
         :d="geom(m, i).d"
@@ -139,7 +160,7 @@ const frag = (f: F) => {
       <text
         :x="geom(m, i).tx"
         :y="geom(m, i).ty"
-        :text-anchor="geom(m, i).self ? 'start' : 'middle'"
+        :text-anchor="geom(m, i).anchor ?? (geom(m, i).self ? 'start' : 'middle')"
         class="t-lbl halo"
         :style="{ fontStyle: m.kind === 'return' ? 'italic' : 'normal' }"
         >{{ m.kind === 'create' ? '«create» ' : '' }}{{ m.text }}</text
@@ -147,7 +168,7 @@ const frag = (f: F) => {
       <text
         :x="geom(m, i).tx"
         :y="geom(m, i).ty"
-        :text-anchor="geom(m, i).self ? 'start' : 'middle'"
+        :text-anchor="geom(m, i).anchor ?? (geom(m, i).self ? 'start' : 'middle')"
         class="t-lbl"
         :style="{ fontStyle: m.kind === 'return' ? 'italic' : 'normal' }"
         >{{ m.kind === 'create' ? '«create» ' : '' }}{{ m.text }}</text

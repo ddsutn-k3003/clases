@@ -1,0 +1,19 @@
+# Práctica · Clase 4 · Desafío 2: la misma app, replicada detrás de un load balancer
+client Jugadores
+  rate: 8
+  mix: /reservas x3, /canchas x5
+
+load-balancer LB
+  algorithm: round-robin
+
+service App 1, App 2, App 3
+  capacity: 4
+  processingTime: 500ms
+  queueMax: 10
+
+database DB Reservas
+  capacity: 2
+  processingTime: 150ms
+
+Jugadores --> LB --> App 1, App 2, App 3
+App 1, App 2, App 3 --> DB Reservas

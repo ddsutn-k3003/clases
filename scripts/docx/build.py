@@ -4,7 +4,7 @@
 Usa como plantilla un documento final de la cátedra (shared/plantillas/catedra.docx):
 conserva portada, encabezado, pie "N de M", estilos y numeración, y reemplaza el cuerpo.
 
-Uso: python3 scripts/docx/build.py C01 [--revisor "Nombre"] [--fecha "Octubre 2026"]
+Uso: python3 scripts/docx/build.py C01 [--doc practica] [--revisor "Nombre"] [--fecha "Diciembre 2026"]
 Requiere: python-docx, LibreOffice (soffice), pdftotext, Node con playwright-chromium (figuras).
 """
 import argparse
@@ -44,13 +44,28 @@ def esc(s):
 
 
 # ---------------------------------------------------------------- runs
+PART = None  # parte del documento, para registrar los hipervínculos
+
+
+def link(texto, url, base=""):
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+
+    rid = PART.relate_to(url, RT.HYPERLINK, is_external=True)
+    props = base + '<w:color w:val="1F4E79"/><w:u w:val="single"/>'
+    return '<w:hyperlink r:id="%s"><w:r><w:rPr>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:hyperlink>' % (rid, props, esc(texto))
+
+
 def runs(texto, base=""):
-    """Convierte **negrita**, *cursiva* y `código` en runs. base: propiedades extra (por ejemplo tamaño)."""
+    """Convierte **negrita**, *cursiva*, `código` y [enlaces](url) en runs. base: propiedades extra (por ejemplo tamaño)."""
     out = []
-    for tok in re.split(r"(\*\*.+?\*\*|`.+?`|\*[^*\s][^*]*?\*)", texto):
+    for tok in re.split(r"(\[[^\]]+\]\(https?://[^)\s]+\)|\*\*.+?\*\*|`.+?`|\*[^*\s][^*]*?\*)", texto):
         if not tok:
             continue
         props = base
+        m = re.match(r"\[([^\]]+)\]\((https?://[^)\s]+)\)$", tok)
+        if m:
+            out.append(link(m.group(1), m.group(2), base))
+            continue
         if tok.startswith("**"):
             props += '<w:b w:val="1"/><w:bCs w:val="1"/>'
             tok = tok[2:-2]
@@ -69,7 +84,9 @@ def runs(texto, base=""):
 # ---------------------------------------------------------------- bloques (copiados de la plantilla)
 class Cuerpo:
     def __init__(self, doc):
+        global PART
         self.doc = doc
+        PART = doc.part
         self.items = []
         self.bm = 100
         self.headings = []  # (nivel, texto, bookmark)
@@ -145,6 +162,19 @@ class Cuerpo:
                  '<w:r><w:rPr><w:i w:val="1"/><w:iCs w:val="1"/><w:color w:val="595959"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>'
                  '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % esc(caption))
 
+    def codigo(self, lineas):
+        """Bloque de código: Courier New 8.5 pt, fondo gris claro y borde izquierdo rosado."""
+        rpr = ('<w:rFonts w:ascii="Courier New" w:cs="Courier New" w:eastAsia="Courier New" w:hAnsi="Courier New"/>'
+               '<w:sz w:val="17"/><w:szCs w:val="17"/>')
+        for k, ln in enumerate(lineas):
+            before = 60 if k == 0 else 0
+            after = 200 if k == len(lineas) - 1 else 0
+            keep = '<w:keepNext w:val="1"/>' if k < len(lineas) - 1 else ""
+            self.add('<w:p><w:pPr>%s<w:widowControl w:val="1"/><w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="E8B4BB"/></w:pBdr>'
+                     '<w:shd w:fill="F4F4F4" w:val="clear"/><w:spacing w:after="%d" w:before="%d" w:line="240" w:lineRule="auto"/>'
+                     '<w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>'
+                     '<w:r><w:rPr>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % (keep, after, before, rpr, esc(ln) or " "))
+
     def tabla(self, filas):
         n = len(filas[0])
         total = 9335
@@ -186,6 +216,13 @@ def leer_md(cuerpo, md, base):
             cuerpo.h(1, ln[3:].strip()); i += 1
         elif ln.startswith("### "):
             cuerpo.h(2, ln[4:].strip()); i += 1
+        elif ln.startswith("```"):
+            i += 1
+            bloque = []
+            while i < len(lines) and not lines[i].startswith("```"):
+                bloque.append(lines[i]); i += 1
+            i += 1
+            cuerpo.codigo(bloque)
         elif ln.startswith("!["):
             m = re.match(r"!\[(.*?)\]\((.*?)\)", ln)
             cuerpo.figura(m.group(1), os.path.join(base, m.group(2))); i += 1
@@ -211,7 +248,7 @@ def leer_md(cuerpo, md, base):
         else:
             par = [ln.strip()]
             i += 1
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(#|!\[|\||- |\d+\. |\*(Tabla|Figura))", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(#|!\[|\||- |\d+\. |\*(Tabla|Figura)|```)", lines[i]):
                 par.append(lines[i].strip()); i += 1
             cuerpo.p(" ".join(par))
     return titulo
@@ -273,7 +310,7 @@ def construir(clase_dir, salida, titulo_md, args, paginas):
 
     # cuerpo nuevo
     cuerpo = Cuerpo(doc)
-    leer_md(cuerpo, open(os.path.join(clase_dir, "apunte.md"), encoding="utf8").read(), clase_dir)
+    leer_md(cuerpo, open(os.path.join(clase_dir, args.doc + ".md"), encoding="utf8").read(), clase_dir)
 
     sdt = els[18]
     for el in els[21:-1]:
@@ -319,7 +356,8 @@ def main():
     ap.add_argument("clase")
     ap.add_argument("--autor", default="Santino Lautaro Carrizo")
     ap.add_argument("--revisor", default="A definir")
-    ap.add_argument("--fecha", default="Octubre 2026")
+    ap.add_argument("--fecha", default="Diciembre 2026")
+    ap.add_argument("--doc", default="apunte", choices=["apunte", "practica"])
     ap.add_argument("--titulo", default=None)
     args = ap.parse_args()
 
@@ -332,22 +370,22 @@ def main():
     if os.path.exists(fig):
         subprocess.run([sys.executable, fig], check=True)
         subprocess.run(["node", os.path.join(ROOT, "scripts", "svg2png.mjs"), os.path.join(d, "figuras")], check=True, cwd=ROOT)
-    md = open(os.path.join(d, "apunte.md"), encoding="utf8").read()
+    md = open(os.path.join(d, args.doc + ".md"), encoding="utf8").read()
     titulo_md = re.match(r"# (.+)", md).group(1).strip()
     tmpdir = tempfile.mkdtemp()
-    out = os.path.join(tmpdir, "apunte.docx")  # el Word es solo un paso intermedio: se publica el PDF
+    out = os.path.join(tmpdir, args.doc + ".docx")  # el Word es solo un paso intermedio: se publica el PDF
     paginas = {}
     for _ in range(3):  # a lo sumo tres pasadas: la numeración converge enseguida
         headings = construir(d, out, titulo_md, args, paginas)
         tmp = tempfile.mkdtemp()
         subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, out], check=True, capture_output=True)
-        pdf = os.path.join(tmp, "apunte.pdf")
+        pdf = os.path.join(tmp, args.doc + ".pdf")
         nuevas = paginas_de(pdf, headings)
         if nuevas == paginas:
             break
         paginas = nuevas
-    os.replace(pdf, os.path.join(d, "apunte.pdf"))
-    print("Listo:", os.path.join(d, "apunte.pdf"))
+    os.replace(pdf, os.path.join(d, args.doc + ".pdf"))
+    print("Listo:", os.path.join(d, args.doc + ".pdf"))
 
 
 if __name__ == "__main__":

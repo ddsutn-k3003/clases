@@ -1,0 +1,26 @@
+# Práctica · Clase 4 · Desafío 3: separar a los jugadores de la administración
+client Jugadores
+  rate: 6
+  mix: /app/reservas x3, /app/canchas x5
+
+client Administración
+  rate: 1
+  mix: /admin/reportes
+
+reverse-proxy Enrutador
+
+service App jugadores
+  capacity: 6
+  processingTime: 500ms
+
+service App administración
+  capacity: 2
+  processingTime: 1500ms
+
+database DB Reservas
+  capacity: 8
+  processingTime: 100ms
+
+Jugadores, Administración --> Enrutador
+Enrutador --> App jugadores [/app], App administración [/admin]
+App jugadores, App administración --> DB Reservas

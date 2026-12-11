@@ -72,6 +72,7 @@ class Svg:
     def defs(self):
         return f"""<defs>
 <linearGradient id="rosa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3f3"/><stop offset="1" stop-color="#f1d0d3"/></linearGradient>
+<linearGradient id="celeste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f2fa"/><stop offset="1" stop-color="#c3def0"/></linearGradient>
 <linearGradient id="rosaClaro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3f3"/><stop offset="1" stop-color="#f7e6e7"/></linearGradient>
 <marker id="tri" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 2 L19 10 L2 18 Z" fill="#fff" stroke="{BORDE}" stroke-width="1.8"/></marker>
 <marker id="rombo" viewBox="0 0 24 16" refX="1" refY="8" markerWidth="24" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 8 L12 1.5 L23 8 L12 14.5 Z" fill="{BORDE}" stroke="{BORDE}" stroke-width="1.5"/></marker>
@@ -103,8 +104,9 @@ def actor(svg, x, y, nombre):
 
 def cabecera(svg, x, y, texto, w=None):
     w = w or (len(texto) * 8.6 + 28)
+    size = min(15, (w - 12) / (len(texto) * 0.58))
     svg.add(f'<rect x="{x - w / 2}" y="{y}" width="{w}" height="32" fill="url(#rosa)" stroke="{BORDE}" stroke-width="2"/>')
-    svg.text(x, y + 21, texto, bold=True, anchor="middle", halo=False)
+    svg.text(x, y + 21, texto, size=round(size, 1), bold=True, anchor="middle", halo=False)
 
 
 def marco_sd(svg, nombre, x=8, y=8, w=None, h=None):
@@ -146,3 +148,179 @@ def fragmento(svg, x, y, w, h, op, guarda):
 def callout(svg, x, y, n):
     svg.add(f'<circle cx="{x}" cy="{y}" r="11" fill="#1f4e79"/>')
     svg.add(f'<text x="{x}" y="{y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">{n}</text>')
+
+
+# ---------- arquitectura: nodos, componentes, bases, capas ----------
+def nodo(svg, x, y, w, h, nombre, estereotipo=None):
+    """Nodo de despliegue: caja 3D celeste con el nombre arriba a la izquierda."""
+    d = 12
+    svg.add(f'<path d="M{x} {y + d} L{x + d} {y} L{x + w + d} {y} L{x + w + d} {y + h - d} L{x + w} {y + h} Z" fill="#cfe4f3" stroke="#5b8db0" stroke-width="1.8"/>')
+    svg.add(f'<path d="M{x + w} {y + d} L{x + w + d} {y}" stroke="#5b8db0" stroke-width="1.8"/>')
+    svg.add(f'<rect x="{x}" y="{y + d}" width="{w}" height="{h - d}" fill="url(#celeste)" stroke="#5b8db0" stroke-width="1.8"/>')
+    ty = y + d + 20
+    if estereotipo:
+        svg.text(x + 10, ty, f"«{estereotipo}»", size=12, italic=True, halo=False)
+        ty += 17
+    svg.text(x + 10, ty, nombre, bold=True, size=14, halo=False)
+
+
+def componente(svg, key, x, y, w, h, nombre, estereotipo=None, resaltado=False, punteado=False, icono=True):
+    """Componente: rectángulo rosado con el ícono de componente arriba a la derecha."""
+    svg.boxes[key] = (x, y, w, h)
+    fill = "#f6cfd5" if resaltado else "url(#rosa)"
+    stroke = "#b4182d" if resaltado else BORDE
+    dash = ' stroke-dasharray="7 5"' if punteado else ""
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill if not punteado else "#fff"}" stroke="{stroke}" stroke-width="2"{dash}/>')
+    if icono and not punteado:
+        ix, iy = x + w - 24, y + 8
+        svg.add(f'<rect x="{ix}" y="{iy}" width="14" height="17" fill="#fff" stroke="{BORDE}" stroke-width="1.3"/>')
+        for k in (3, 10):
+            svg.add(f'<rect x="{ix - 4}" y="{iy + k}" width="8" height="4" fill="#fff" stroke="{BORDE}" stroke-width="1.3"/>')
+    cy = y + h / 2 + 5
+    if estereotipo:
+        svg.text(x + w / 2, cy - 9, f"«{estereotipo}»", size=12, italic=True, anchor="middle", halo=False)
+        cy += 9
+    svg.text(x + w / 2, cy, nombre, bold=True, anchor="middle", size=14, halo=False)
+
+
+def base_datos(svg, key, x, y, w, h, nombre):
+    """Base de datos como cilindro (libertad que se toma el curso sobre UML)."""
+    svg.boxes[key] = (x, y, w, h)
+    ry = 9
+    svg.add(f'<path d="M{x} {y + ry} L{x} {y + h - ry} A{w / 2} {ry} 0 0 0 {x + w} {y + h - ry} L{x + w} {y + ry}" fill="url(#rosa)" stroke="{BORDE}" stroke-width="2"/>')
+    svg.add(f'<ellipse cx="{x + w / 2}" cy="{y + ry}" rx="{w / 2}" ry="{ry}" fill="#fdf3f3" stroke="{BORDE}" stroke-width="2"/>')
+    svg.text(x + w / 2, y + h / 2 + 10, nombre, bold=True, anchor="middle", size=14, halo=False)
+
+
+def balanceador(svg, key, x, y, w, h, nombre="Balanceador"):
+    """Balanceador de carga: rectángulo redondeado con un abanico de salida."""
+    svg.boxes[key] = (x, y, w, h)
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="url(#rosa)" stroke="{BORDE}" stroke-width="2"/>')
+    fx, fy = x + 22, y + h / 2
+    svg.add(f'<path d="M{fx - 8} {fy} L{fx} {fy} M{fx} {fy} L{fx + 12} {fy - 9} M{fx} {fy} L{fx + 12} {fy} M{fx} {fy} L{fx + 12} {fy + 9}" stroke="{BORDE}" stroke-width="1.6" fill="none"/>')
+    svg.text(x + w / 2 + 10, y + h / 2 + 5, nombre, bold=True, anchor="middle", size=14, halo=False)
+
+
+def capa(svg, x, y, w, h, nombre):
+    """Franja de capa: rectángulo discontinuo gris con el nombre arriba a la izquierda."""
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fafafa" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="8 6"/>')
+    svg.text(x + 10, y + 20, nombre, italic=True, size=13, color="#555", halo=False)
+
+
+def flecha(svg, a, b, texto=None, dashed=False, tx=None, ty=None, anchor="middle", color=None):
+    """Conector con punta abierta entre dos puntos, con rótulo opcional."""
+    svg.line([a, b], dashed=dashed, color=color or LINEA, width=1.6, end="abiertaN")
+    if texto:
+        mx = tx if tx is not None else (a[0] + b[0]) / 2
+        my = ty if ty is not None else (a[1] + b[1]) / 2 - 7
+        svg.text(mx, my, texto, size=13, italic=True, anchor=anchor)
+
+
+def nota(svg, x, y, w, lineas, size=13):
+    h = 14 + len(lineas) * (size + 5)
+    svg.add(f'<path d="M{x} {y} L{x + w - 12} {y} L{x + w} {y + 12} L{x + w} {y + h} L{x} {y + h} Z" fill="#fffbe8" stroke="#9a9a9a" stroke-width="1.4"/>')
+    svg.add(f'<path d="M{x + w - 12} {y} L{x + w - 12} {y + 12} L{x + w} {y + 12}" fill="none" stroke="#9a9a9a" stroke-width="1.4"/>')
+    for k, ln in enumerate(lineas):
+        svg.text(x + 8, y + 18 + k * (size + 5), ln, size=size, halo=False)
+
+
+# ---------- diagrama de secuencia completo ----------
+def secuencia(nombre, participantes, mensajes, activaciones=(), fragmentos=(), w=760, fila=42, marco=True):
+    """Arma un diagrama de secuencia completo.
+
+    participantes: dicts con id, label y opcionalmente actor=True y capa="servicio".
+    mensajes: tuplas (desde, hacia, texto, tipo) con tipo sync | return | async | create.
+    activaciones: tuplas (id, desde_mensaje, hasta_mensaje).
+    fragmentos: tuplas (operador, guarda, desde_mensaje, hasta_mensaje, id1, id2).
+    """
+    n = len(participantes)
+    margen = 20
+    col = (w - 2 * margen) / n
+    xs = {p["id"]: margen + col * (k + 0.5) for k, p in enumerate(participantes)}
+    hay_capas = any(p.get("capa") for p in participantes)
+    hay_actor = any(p.get("actor") for p in participantes)
+    top = 46 + (20 if hay_capas else 0) + (34 if any(p.get("actor") for p in participantes) else 0)
+    creados = {m[1]: k for k, m in enumerate(mensajes) if len(m) > 3 and m[3] == "create"}
+
+    def fy(k):
+        extra = 0
+        for j in range(min(k + 1, len(mensajes))):
+            if len(mensajes[j]) > 3 and mensajes[j][3] == "create":
+                extra += 22
+                if j < k:
+                    extra += 14
+        return top + 32 + 40 + (24 if hay_actor else 0) + k * fila + extra
+
+    h = fy(len(mensajes) - 1) + 50
+    s = Svg(w, h)
+    if marco:
+        marco_sd(s, nombre)
+    for p in participantes:
+        x = xs[p["id"]]
+        if p.get("capa"):
+            s.text(x, top - 8, f"«{p['capa']}»", size=12, italic=True, anchor="middle", color="#7a1f2b")
+        bw = min(col - 10, len(p["label"]) * 8.4 + 26)
+        if p["id"] in creados:
+            y = fy(creados[p["id"]])
+            cabecera(s, x, y - 16, p["label"], bw)
+            linea_vida(s, x, y + 16, h - 22)
+        elif p.get("actor"):
+            actor(s, x, top - 18, p["label"])
+            linea_vida(s, x, top + 66, h - 22)
+        else:
+            cabecera(s, x, top, p["label"], bw)
+            linea_vida(s, x, top + 32, h - 22)
+    for f in fragmentos:
+        op, guarda, a, b, p1, p2 = f
+        x1 = min(xs[p1], xs[p2]) - 70
+        x2 = max(xs[p1], xs[p2]) + 70
+        fragmento(s, x1, fy(a) - 40, x2 - x1, fy(b) - fy(a) + 58, op, guarda)
+    for pid, a, b in activaciones:
+        activacion(s, xs[pid], fy(a), fy(b) + 8)
+
+    def activo(pid, y):
+        return any(q == pid and fy(a) <= y <= fy(b) + 8 for q, a, b in activaciones)
+
+    for k, m in enumerate(mensajes):
+        o, d, texto = m[0], m[1], m[2]
+        tipo = m[3] if len(m) > 3 else "sync"
+        y = fy(k)
+        if o == d:
+            x0 = xs[o] + 6
+            s.line([(x0, y - 8), (x0 + 36, y - 8), (x0 + 36, y + 12), (x0 + 2, y + 12)], end="sync")
+            s.text(x0 + 44, y + 2, texto, size=14)
+            continue
+        dr = 1 if xs[d] > xs[o] else -1
+        x0 = xs[o] + dr * (6 if activo(o, y) else 0)
+        if tipo == "create":
+            bw = min(col - 10, len(next(p["label"] for p in participantes if p["id"] == d)) * 8.4 + 26)
+            x1 = xs[d] - dr * bw / 2
+            s.line([(x0, y), (x1, y)], dashed=True, end="abiertaN")
+            s.text(x0 + dr * 8, y - 24, f"«create» {texto}", size=14, anchor="start" if dr > 0 else "end")
+            continue
+        x1 = xs[d] - dr * (6 if activo(d, y) else 0)
+        mensaje(s, x0, x1, y, texto, tipo)
+    return s
+
+
+def cluster(svg, key, x, y, w, h, nombre):
+    """LB-Cluster (notación del curso): N nodos con el mismo componente detrás de un balanceador."""
+    svg.boxes[key] = (x, y, w, h)
+    for d in (12, 6):
+        svg.add(f'<rect x="{x + d}" y="{y - d}" width="{w}" height="{h}" fill="#f7e6e7" stroke="{BORDE}" stroke-width="1.6"/>')
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#rosa)" stroke="{BORDE}" stroke-width="2"/>')
+    cx, cy = x + 26, y + h / 2
+    svg.add(f'<circle cx="{cx}" cy="{cy}" r="15" fill="#fff" stroke="{BORDE}" stroke-width="1.6"/>')
+    svg.add(f'<path d="M{cx - 9} {cy} L{cx - 2} {cy} M{cx - 2} {cy} L{cx + 7} {cy - 7} M{cx - 2} {cy} L{cx + 8} {cy} M{cx - 2} {cy} L{cx + 7} {cy + 7}" stroke="{BORDE}" stroke-width="1.5" fill="none"/>')
+    svg.text(x + w / 2 + 16, cy - 4, "«LB-Cluster»", size=12, italic=True, anchor="middle", halo=False)
+    svg.text(x + w / 2 + 16, cy + 13, nombre, bold=True, size=14, anchor="middle", halo=False)
+
+
+def cliente(svg, key, x, y, w, h, nombre):
+    """Cliente o usuario del sistema: rectángulo blanco con un monitor."""
+    svg.boxes[key] = (x, y, w, h)
+    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{BORDE}" stroke-width="2"/>')
+    ix, iy = x + 12, y + h / 2 - 10
+    svg.add(f'<rect x="{ix}" y="{iy}" width="22" height="15" rx="2" fill="none" stroke="{BORDE}" stroke-width="1.5"/>')
+    svg.add(f'<path d="M{ix + 7} {iy + 20} L{ix + 15} {iy + 20} M{ix + 11} {iy + 15} L{ix + 11} {iy + 20}" stroke="{BORDE}" stroke-width="1.5"/>')
+    svg.text(x + w / 2 + 14, y + h / 2 + 5, nombre, bold=True, size=14, anchor="middle", halo=False)
