@@ -1,0 +1,72 @@
+{
+  "anio": 2027,
+  "planilla": "https://docs.google.com/spreadsheets/d/1Ky0q9aQU0u5rGUI-F7lGz9hDMpxpjsRfQUzU7Dt-81A",
+  "nota": "Orden de las presentaciones: cada clase lista sus temas en el orden en que se dan. Los títulos y códigos (T1, T2...) son los de la planilla del cronograma. Un tema sin carpeta en temas/ todavía no se publica.",
+  "clases": [
+    { "clase": 1, "fecha": "2027-03-27", "temas": [
+      { "id": "presentacion-de-la-cursada", "titulo": "Presentación de la cursada" },
+      { "id": "conceptos-basicos", "codigo": "T1", "titulo": "Conceptos básicos" },
+      { "id": "unified-modeling-language", "codigo": "T2", "titulo": "Unified Modeling Language" }
+    ] },
+    { "clase": 2, "fecha": "2027-04-03", "modalidad": "virtual", "temas": [
+      { "id": "patrones-de-diseno-1", "codigo": "T3", "titulo": "Patrones de diseño 1" }
+    ] },
+    { "clase": 3, "fecha": "2027-04-10", "temas": [
+      { "id": "diseno-por-capas-1", "codigo": "T4", "titulo": "Diseño por capas 1" },
+      { "id": "atributos-de-calidad", "codigo": "T5", "titulo": "Atributos de calidad" }
+    ] },
+    { "clase": 4, "fecha": "2027-04-17", "temas": [
+      { "id": "diseno-por-capas-2", "codigo": "T6", "titulo": "Diseño por capas 2" },
+      { "id": "arquitecturas-de-software", "codigo": "T7", "titulo": "Arquitecturas de software" }
+    ] },
+    { "clase": 5, "fecha": "2027-04-24", "temas": [
+      { "id": "observabilidad", "codigo": "T8", "titulo": "Observabilidad" }
+    ] },
+    { "clase": 6, "fecha": "2027-05-08", "temas": [
+      { "id": "aplicaciones-web", "codigo": "T9", "titulo": "Aplicaciones web" }
+    ] },
+    { "clase": 7, "fecha": "2027-05-15", "temas": [
+      { "id": "integracion-sincronica-de-apps-1", "codigo": "T10", "titulo": "Integración sincrónica de apps 1" }
+    ] },
+    { "clase": 8, "fecha": "2027-05-22", "temas": [
+      { "id": "persistencia-relacional", "codigo": "T11", "titulo": "Persistencia relacional" },
+      { "id": "object-relational-mapping", "codigo": "T12", "titulo": "Object-Relational Mapping" }
+    ] },
+    { "clase": 9, "fecha": "2027-05-29", "temas": [
+      { "id": "integracion-sincronica-de-apps-2", "codigo": "T13", "titulo": "Integración sincrónica de apps 2" }
+    ] },
+    { "clase": 10, "fecha": "2027-06-05", "temas": [
+      { "id": "arquitectura-de-microservicios", "codigo": "T14", "titulo": "Arquitectura de microservicios" }
+    ] },
+    { "clase": 11, "fecha": "2027-06-12", "temas": [
+      { "id": "patrones-arquitectonicos-en-microservicios", "codigo": "T15", "titulo": "Patrones arquitectónicos en microservicios" }
+    ] },
+    { "clase": 12, "fecha": "2027-06-26", "temas": [
+      { "id": "cloud-computing", "codigo": "T16", "titulo": "Cloud computing" }
+    ] },
+    { "clase": 16, "fecha": "2027-08-14", "temas": [
+      { "id": "integracion-asincronica-de-apps", "codigo": "T17", "titulo": "Integración asincrónica de apps" }
+    ] },
+    { "clase": 17, "fecha": "2027-08-21", "temas": [
+      { "id": "persistencia-no-relacional", "codigo": "T18", "titulo": "Persistencia no relacional" }
+    ] },
+    { "clase": 18, "fecha": "2027-08-28", "temas": [
+      { "id": "seguridad", "codigo": "T19", "titulo": "Seguridad" }
+    ] },
+    { "clase": 20, "fecha": "2027-09-11", "temas": [
+      { "id": "ai-engineering", "codigo": "T20", "titulo": "AI Engineering" }
+    ] },
+    { "clase": 21, "fecha": "2027-09-18", "temas": [
+      { "id": "principios-del-diseno", "codigo": "T21", "titulo": "Principios del diseño" }
+    ] },
+    { "clase": 22, "fecha": "2027-09-25", "temas": [
+      { "id": "patrones-de-comportamiento", "codigo": "T22", "titulo": "Patrones de comportamiento" }
+    ] },
+    { "clase": 23, "fecha": "2027-10-02", "temas": [
+      { "id": "patrones-estructurales", "codigo": "T23", "titulo": "Patrones estructurales" }
+    ] },
+    { "clase": 27, "fecha": "2027-10-30", "temas": [
+      { "id": "patrones-creacionales", "codigo": "T24", "titulo": "Patrones creacionales" }
+    ] }
+  ]
+}

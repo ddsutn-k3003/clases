@@ -1,245 +1,272 @@
 @import './fonts.css';
 
-/* ===== Variables de diseño (fuente única para todas las clases) ===== */
+/* =====================================================================
+   DDSI K3003 · estilo de las diapositivas (Slidev)
+   Papel cálido, tinta, un solo acento rojo. Títulos en Sora, texto en IBM Plex Sans,
+   código en IBM Plex Mono sobre panel oscuro, anotaciones a mano en Caveat.
+   Reemplaza a shared/styles/index.css. Conserva los nombres de clase de la versión
+   anterior para que las clases ya escritas sigan funcionando.
+   ===================================================================== */
 :root {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-hand: 'Caveat', 'Segoe Script', cursive;
+  --font-display: 'Sora Variable', 'Sora', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat Variable', 'Caveat', cursive;
 
-  --ink: #1b1b1d;
-  --muted: #5a5557;
-  --paper: #ffffff;
+  --paper: #f3efe6;
+  --ink: #14120e;
+  --muted: #54504a;
   --rojo: #b4182d;
-  --bordo: #6d1327;
-  --rosa: #fbe9eb;
-  --rosa-borde: #7a1f2b;
-  --gris: #f1efef;
-  --gris-borde: #3b3b3f;
-  --azul: #1f4e79;
-  --azul-fondo: #e3eef8;
+  --tinte: #f0d9d6;          /* rojo muy diluido en el papel: números y signos gigantes de fondo */
+  --hl: #f3dcd5;             /* relleno del único elemento resaltado de un diagrama */
+  --linea: rgba(20, 18, 14, .16);
+  --grilla: rgba(20, 18, 14, .09);
+  --code-bg: #0c1326;
+  --code-bar: #151e36;
+  --code-fg: #cdd6e8;
+
+  /* Alias de la paleta anterior: no usar en clases nuevas */
+  --bordo: var(--rojo);
+  --rosa: var(--tinte);
+  --rosa-borde: var(--ink);
+  --gris: transparent;
+  --gris-borde: var(--ink);
 }
 
-/* ===== Base del canvas (1280 x 720) ===== */
+/* ===== Base del lienzo (1280 × 720) ===== */
 .slidev-layout {
-  font-family: var(--font-body);
-  font-size: 34px;
-  line-height: 1.35;
-  color: var(--ink);
-  background: var(--paper);
-  padding: 44px 72px 56px;
-  box-sizing: border-box;
+  position: relative; width: 100%; height: 100%; box-sizing: border-box;
+  font-family: var(--font-body); font-size: 30px; line-height: 1.35;
+  color: var(--ink); background: var(--paper);
+  padding: 44px 72px 60px;
 }
 .slidev-layout h1, .slidev-layout h2, .slidev-layout h3 {
-  font-family: var(--font-display);
-  color: var(--bordo);
-  font-weight: 650;
-  line-height: 1.1;
-  margin: 0;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; color: var(--ink); margin: 0;
 }
-.slidev-layout h1 { font-size: 48px; margin-bottom: 26px; }
-.slidev-layout h1::after {
-  content: ''; display: block; width: 68px; height: 5px; background: var(--rojo); margin-top: 12px; border-radius: 2px;
-}
-.slidev-layout h2 { font-size: 42px; margin-bottom: 16px; }
-.slidev-layout h3 { font-size: 34px; margin-bottom: 8px; }
+.slidev-layout h1 { font-size: 52px; line-height: 1.02; margin-bottom: 28px; }
+.slidev-layout h2 { font-size: 34px; line-height: 1.05; margin-bottom: 12px; }
+.slidev-layout h3 { font-size: 28px; line-height: 1.1; margin-bottom: 8px; }
+.slidev-layout .r { color: var(--rojo); }
 .slidev-layout p { margin: 0 0 14px; }
-.slidev-layout strong { font-weight: 700; }
-.slidev-layout em { color: var(--muted); }
+.slidev-layout strong, .slidev-layout b { font-weight: 600; }
+.slidev-layout em { font-style: italic; }
 .slidev-layout a { color: var(--rojo); text-decoration: none; border-bottom: 2px solid currentColor; }
 
 .slidev-layout ul { list-style: none; padding: 0; margin: 0 0 14px; }
-.slidev-layout ul > li { position: relative; padding-left: 38px; margin: 10px 0; }
-.slidev-layout ul > li::before {
-  content: ''; position: absolute; left: 4px; top: 0.55em; width: 14px; height: 14px; background: var(--rojo); border-radius: 3px;
-}
+.slidev-layout ul > li { position: relative; padding-left: 36px; margin: 12px 0; }
+.slidev-layout ul > li::before { content: ''; position: absolute; left: 4px; top: .5em; width: 13px; height: 13px; background: var(--rojo); border-radius: 3px; }
 .slidev-layout ol { margin: 0 0 14px; padding-left: 44px; }
 .slidev-layout ol > li { margin: 10px 0; padding-left: 6px; }
 .slidev-layout ol > li::marker { color: var(--rojo); font-weight: 700; }
 
-.slidev-layout code, .slidev-layout kbd {
-  font-family: var(--font-mono); font-size: 0.82em; background: var(--gris); padding: 2px 8px; border-radius: 6px;
-}
-.slidev-layout .slidev-code, .slidev-layout pre code { font-family: var(--font-mono); font-size: 26px; line-height: 1.45; }
+.slidev-layout code, .slidev-layout kbd { font-family: var(--font-mono); font-size: .82em; background: rgba(20, 18, 14, .07); padding: 2px 8px; border-radius: 6px; }
 
-.slidev-layout table { border-collapse: collapse; font-size: 28px; }
-.slidev-layout th { background: var(--rosa); color: var(--bordo); text-align: left; padding: 8px 18px; border: 2px solid var(--gris-borde); }
-.slidev-layout td { padding: 8px 18px; border: 2px solid #b7b7b7; }
+/* ===== Código: panel oscuro ===== */
+.slidev-layout pre.shiki, .slidev-layout .slidev-code {
+  background: var(--code-bg) !important; color: var(--code-fg);
+  border-radius: 10px; padding: 16px 22px !important;
+  box-shadow: 0 10px 26px rgba(12, 19, 38, .22);
+}
+.slidev-layout .slidev-code, .slidev-layout pre code { font-family: var(--font-mono); font-size: 22px; line-height: 1.5; background: none; padding: 0; }
+/* Barra de ventana con la ruta del archivo: <div class="code-file" data-file="ReservaService.java"> ```java … ``` </div> */
+.code-file { border-radius: 10px; overflow: hidden; box-shadow: 0 10px 26px rgba(12, 19, 38, .22); }
+.code-file::before {
+  content: attr(data-file); display: block; padding: 9px 14px 9px 70px; font-family: var(--font-mono); font-size: 14px; color: #7d89a6;
+  background-color: var(--code-bar);
+  background-image: radial-gradient(circle at 20px 50%, #ff5f57 5.5px, transparent 6px), radial-gradient(circle at 38px 50%, #febc2e 5.5px, transparent 6px), radial-gradient(circle at 56px 50%, #28c840 5.5px, transparent 6px);
+}
+.code-file pre.shiki, .code-file .slidev-code { border-radius: 0 !important; box-shadow: none; margin: 0; }
+.code-s .slidev-code, .code-s pre code { font-size: 19px !important; line-height: 1.45 !important; }
+.code-m .slidev-code, .code-m pre code { font-size: 21px !important; line-height: 1.45 !important; }
+
+/* ===== Tablas ===== */
+.slidev-layout table { width: 100%; border-collapse: collapse; font-size: 25px; line-height: 1.3; }
+.slidev-layout th { text-align: left; font-size: 15px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 0 18px 10px 0; border-bottom: 2px solid var(--ink); background: none; }
+.slidev-layout td { padding: 13px 18px 13px 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.roles td:first-child { font-weight: 700; color: var(--rojo); white-space: nowrap; }
+
+/* ===== Pie ===== */
+.layout-foot { position: absolute; left: 28px; right: 28px; bottom: 14px; display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--muted); letter-spacing: .02em; }
+.layout-foot .num { font-weight: 600; }
+
+/* ===== Firma de terminal y textos de apoyo ===== */
+.sig { font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--rojo); margin-bottom: 26px; }
+.sig .cur { display: inline-block; width: 15px; height: 28px; background: var(--rojo); vertical-align: -5px; margin-left: 8px; animation: ddsi-blink 1.1s steps(1) infinite; }
+@keyframes ddsi-blink { 50% { opacity: 0; } }
+.kicker-mono { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--rojo); margin-bottom: 14px; }
+.kicker { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--rojo); margin-bottom: 14px; }
+.lead { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; font-size: 36px; line-height: 1.2; }
+.small { font-size: 24px; color: var(--muted); }
+.mano { font-family: var(--font-hand); font-weight: 700; color: var(--rojo); font-size: 46px; line-height: 1.05; transform: rotate(-1.5deg); transform-origin: left; }
+.resp { border-left: 8px solid var(--rojo); padding: 4px 0 4px 24px; margin: 22px 0 0; font-size: 32px; line-height: 1.3; max-width: 900px; }
+.resp strong { color: var(--rojo); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+.pie-txt { font-size: 25px; line-height: 1.3; margin: 14px 0 0; }
+.nb { display: inline-flex; width: 36px; height: 36px; border-radius: 50%; background: var(--rojo); color: #fff; font-weight: 700; font-size: 21px; align-items: center; justify-content: center; margin-right: 12px; vertical-align: 3px; }
+.credito { position: absolute; left: 72px; bottom: 34px; font-size: 15px; color: var(--muted); }
+.credito a { color: var(--muted); border-bottom-width: 1px; }
+
+/* ===== Fondos vivos: grilla que sube y croquis =====
+   (no se llama .grid porque UnoCSS, que viene con Slidev, ya define .grid como display: grid) */
+.fondo-grilla { background-image: linear-gradient(var(--grilla) 1px, transparent 1px), linear-gradient(90deg, var(--grilla) 1px, transparent 1px); background-size: 56px 56px; animation: ddsi-grid 3.6s linear infinite; }
+@keyframes ddsi-grid { to { background-position: 0 -56px; } }
+.croq { position: absolute; z-index: 0; color: var(--ink); opacity: .17; pointer-events: none; animation: ddsi-flota 6s ease-in-out infinite alternate; }
+.croq svg { transform: rotate(-.5deg); overflow: visible; }
+.croq path, .croq rect, .croq ellipse, .croq line, .croq circle { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ddsi-traza 5s ease-in-out infinite; }
+.croq .hatch { stroke-width: 1.2; }
+.croq text { font-family: var(--font-hand); font-weight: 600; fill: currentColor; font-size: 24px; }
+/* Tamaños de los rótulos del croquis por clase, no con el atributo font-size: UnoCSS (attributify) lo lee como utilidad y lo agranda. */
+.croq text.t { font-size: 30px; }
+.croq text.s { font-size: 21px; }
+@keyframes ddsi-flota { from { transform: translateY(-14px); } to { transform: translateY(14px); } }
+@keyframes ddsi-traza { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
 
 /* ===== Layouts ===== */
-.layout-foot {
-  position: absolute; left: 26px; right: 26px; bottom: 10px; display: flex; justify-content: space-between; align-items: baseline;
-  font-size: 13px; color: #756f72; letter-spacing: .03em;
-}
-.layout-foot .num { font-weight: 600; color: #756f72; }
+.layout-cover { display: flex; align-items: center; padding-left: 96px; }
+.layout-cover > .tx { flex: 1; min-width: 0; padding-right: 48px; position: relative; z-index: 1; }
+.layout-cover h1 { font-size: 92px; line-height: .98; margin-bottom: 26px; }
+.layout-cover .sub { font-size: 30px; color: var(--muted); max-width: 720px; }
+.marca { position: relative; z-index: 1; text-align: right; font-family: var(--font-body); font-weight: 700; font-size: 104px; line-height: 1; letter-spacing: -.02em; padding-right: 10px; }
+.marca span { color: var(--rojo); }
+.marca small { display: block; font-family: var(--font-mono); font-weight: 600; font-size: 20px; letter-spacing: .06em; color: var(--muted); margin-top: 12px; }
 
-.layout-cover { background: var(--paper); display: flex; flex-direction: column; justify-content: center; padding-left: 130px; position: relative; }
-.layout-cover::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 46px; background: var(--rojo); }
-.layout-cover::after { content: ''; position: absolute; left: 46px; top: 0; bottom: 0; width: 14px; background: var(--bordo); }
-.layout-cover h1 { font-size: 72px; margin-bottom: 26px; }
-.layout-cover .kicker { font-size: 28px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--rojo); margin-bottom: 22px; }
-.layout-cover .sub { font-size: 36px; color: var(--ink); max-width: 900px; }
-.layout-cover .meta { position: absolute; left: 130px; bottom: 44px; font-size: 22px; color: var(--muted); }
+.layout-divisor { isolation: isolate; display: flex; flex-direction: column; justify-content: center; padding-left: 136px; overflow: hidden; }
+.layout-divisor::before { content: ''; position: absolute; left: 80px; top: 180px; bottom: 180px; width: 9px; background: var(--rojo); border-radius: 5px; }
+.layout-divisor h1 { font-size: 80px; margin-bottom: 22px; position: relative; }
+.layout-divisor .q { font-size: 32px; color: var(--muted); max-width: 780px; margin: 0; position: relative; }
+.layout-divisor .kicker-mono { position: relative; }
+.layout-divisor .num-big { position: absolute; z-index: -1; right: 30px; bottom: -40px; font-family: var(--font-display); font-weight: 800; letter-spacing: -.05em; font-size: 330px; line-height: 1; color: var(--tinte); }
 
-.layout-section { position: relative; display: flex; flex-direction: column; justify-content: center; padding-left: 130px; background: var(--rosa); }
-.layout-section::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 46px; background: var(--rojo); }
-.layout-section h1 { font-size: 68px; margin-bottom: 0; }
-.layout-section h1::after { display: none; }
-.layout-section .kicker { font-size: 26px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--rojo); margin-bottom: 16px; }
+/* section = subtema: divisor liviano, sin cambiar el fondo */
+.layout-section { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.layout-section::before { content: ''; width: 90px; height: 2px; background: var(--rojo); margin-bottom: 34px; }
+.layout-section h1 { font-size: 60px; line-height: 1.08; max-width: 960px; margin: 0; }
+.layout-section .kicker { display: none; }
 
 .layout-center { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.layout-center h1::after { margin-left: auto; margin-right: auto; }
+.layout-center h1 { font-size: 96px; margin-bottom: 10px; }
+.layout-center .mano { transform: rotate(-2deg); transform-origin: center; }
+
+.layout-frase { display: flex; flex-direction: column; justify-content: center; padding: 44px 110px 60px; }
+.layout-frase h1 { font-size: 62px; line-height: 1.08; max-width: 1040px; margin-bottom: 30px; }
+.layout-frase .bajada { font-size: 30px; color: var(--muted); max-width: 900px; margin: 0; }
+
+.layout-pregunta { isolation: isolate; display: flex; flex-direction: column; justify-content: center; padding: 44px 90px 60px; overflow: hidden; }
+.layout-pregunta::before { content: '?'; position: absolute; z-index: -1; right: 40px; top: -110px; font-family: var(--font-display); font-weight: 800; font-size: 640px; line-height: 1; color: var(--tinte); }
+.layout-pregunta h1 { font-size: 54px; line-height: 1.12; max-width: 900px; }
+
+.layout-error { padding-top: 52px; }
+.layout-error::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(135deg, var(--rojo) 0 12px, var(--paper) 12px 24px); }
+.layout-error h1 { margin-bottom: 22px; }
 
 .layout-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.layout-cols > .cols-head { grid-column: 1 / -1; }
 
-/* ===== Utilidades de contenido ===== */
+/* ===== Agenda «Hoy» ===== */
+.hoy { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; }
+.hoy > div { padding: 4px 34px 4px 28px; border-left: 5px solid var(--rojo); }
+.hoy .h-n { font-family: var(--font-mono); font-size: 22px; color: var(--rojo); font-weight: 600; }
+.hoy .h-t { font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; font-size: 44px; line-height: 1.05; margin: 6px 0 12px; }
+.hoy .h-q { font-size: 28px; color: var(--muted); line-height: 1.3; }
+
+/* ===== Tarjetas: sin relleno, con borde; la destacada en rojo ===== */
 .cards { display: grid; gap: 22px; margin-top: 10px; }
 .cards.c2 { grid-template-columns: repeat(2, 1fr); }
 .cards.c3 { grid-template-columns: repeat(3, 1fr); }
 .cards.c4 { grid-template-columns: repeat(4, 1fr); }
-.card {
-  border: 3px solid var(--rosa-borde); background: var(--rosa); border-radius: 14px; padding: 18px 22px;
-  font-size: 28px; line-height: 1.28;
-}
-.card .big { display: block; font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--bordo); margin-bottom: 6px; }
-.card.gris { background: var(--gris); border-color: var(--gris-borde); }
-.card.azul { background: var(--azul-fondo); border-color: var(--azul); }
-.card.azul .big { color: var(--azul); }
-.lead { font-size: 40px; line-height: 1.25; font-family: var(--font-display); color: var(--ink); }
-.small { font-size: 26px; color: var(--muted); }
-.chip {
-  display: inline-block; padding: 6px 18px; margin: 6px 8px 6px 0; border-radius: 999px; font-size: 28px; font-weight: 600;
-  border: 3px solid var(--gris-borde); color: var(--gris-borde); background: var(--paper);
-}
+.card { border: 2px solid var(--ink); border-radius: 12px; padding: 22px 24px; font-size: 26px; line-height: 1.3; color: var(--muted); background: none; }
+.card .big { display: block; font-family: var(--font-display); font-weight: 700; letter-spacing: -.025em; font-size: 32px; line-height: 1.08; color: var(--ink); margin-bottom: 8px; }
+.card .picto { width: 50px; height: 50px; display: block; margin-bottom: 14px; color: var(--ink); }
+.card .picto * { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.card .picto .ac { fill: var(--rojo); stroke: none; }
+.card .picto .acs { stroke: var(--rojo); }
+.card.acc { border-color: var(--rojo); }
+.card.acc .big { color: var(--rojo); }
+.card.gris, .card.azul { border-color: var(--linea); }   /* compatibilidad: lo secundario va con borde suave */
+.cards.c4 > .card, .cards.tight .card { padding: 18px 20px; font-size: 23px; min-width: 0; }
+.cards.c4 .big, .cards.tight .big { font-size: 28px; }
+
+/* ===== Chips ===== */
+.chip { display: inline-block; padding: 8px 20px; margin: 6px 8px 6px 0; border-radius: 999px; font-size: 26px; font-weight: 600; border: 2px solid var(--ink); color: var(--ink); background: none; }
 .chip.on { background: var(--rojo); border-color: var(--rojo); color: #fff; }
-.refs li { font-size: 26px; margin: 8px 0; }
 
-/* ===== Diagramas UML (SVG) ===== */
-svg.uml { width: 100%; height: auto; display: block; overflow: visible; }
-svg.uml text { font-family: var(--font-body); fill: var(--ink); }
-svg.uml .halo { stroke: #fff; stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; }
-svg.uml .t-name { font-size: 25px; font-weight: 700; }
-svg.uml .t-mem { font-size: 22px; }
-svg.uml .t-lbl { font-size: 22px; }
-svg.uml .t-mult { font-size: 24px; font-weight: 700; }
-svg.uml .t-cap { font-size: 26px; fill: var(--muted); }
-
-/* El layout ocupa todo el slide */
-.slidev-layout { position: relative; width: 100%; height: 100%; }
-
-/* ===================================================================
-   Tipos de diapositiva adicionales (versión nueva de las clases)
-   =================================================================== */
-.kicker-mono { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--rojo); letter-spacing: .01em; margin-bottom: 16px; }
-.sig { font-family: var(--font-mono); font-size: 30px; font-weight: 600; color: var(--rojo); margin-bottom: 26px; }
-.sig .cur { display: inline-block; width: 15px; height: 29px; background: var(--rojo); vertical-align: -5px; margin-left: 8px; }
-.mano { font-family: var(--font-hand); font-weight: 600; color: var(--rojo); font-size: 42px; line-height: 1.05; }
-
-/* Divisor: cambio de bloque, sin invertir colores */
-.layout-divisor { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; padding-left: 130px; overflow: hidden; }
-.layout-divisor::before { content: ''; position: absolute; left: 76px; top: 170px; bottom: 170px; width: 9px; background: var(--rojo); border-radius: 5px; }
-.layout-divisor h1 { font-size: 78px; margin-bottom: 20px; }
-.layout-divisor h1::after { display: none; }
-.layout-divisor .q { font-size: 34px; color: var(--muted); max-width: 820px; margin: 0; }
-.layout-divisor .num-big { position: absolute; z-index: -1; right: 30px; bottom: -34px; font-family: var(--font-display); font-weight: 800; font-size: 330px; line-height: 1; color: var(--rosa); }
-
-/* Frase única */
-.layout-frase { display: flex; flex-direction: column; justify-content: center; padding: 44px 110px 56px; }
-.layout-frase h1 { font-size: 64px; line-height: 1.14; font-weight: 600; margin-bottom: 30px; max-width: 1020px; }
-.layout-frase h1::after { display: none; }
-.layout-frase h1 .r { color: var(--rojo); }
-.layout-frase .bajada { font-size: 32px; color: var(--muted); max-width: 900px; margin: 0; }
-
-/* Pregunta al aula */
-.layout-pregunta { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; padding: 44px 90px 56px; overflow: hidden; }
-.layout-pregunta::before { content: '?'; position: absolute; z-index: -1; right: 30px; top: -90px; font-family: var(--font-display); font-weight: 800; font-size: 640px; line-height: 1; color: var(--rosa); }
-.layout-pregunta h1 { font-size: 54px; line-height: 1.16; max-width: 900px; }
-.layout-pregunta h1::after { display: none; }
-.resp { border-left: 8px solid var(--rojo); padding: 4px 0 4px 24px; margin: 22px 0 0; font-size: 34px; line-height: 1.3; max-width: 880px; }
-.resp strong { color: var(--bordo); }
-
-/* Error frecuente */
-.layout-error { position: relative; padding-top: 44px; }
-.layout-error::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(135deg, var(--rojo) 0 12px, #fff 12px 24px); }
-.layout-error h1 { margin-bottom: 12px; }
-.layout-error h1::after { display: none; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
-.dos > div > .verdict { margin-bottom: 12px; }
-.pie-txt { font-size: 28px; line-height: 1.3; margin: 14px 0 0; }
-.nb { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--rojo); color: #fff; font-weight: 700; font-size: 22px; align-items: center; justify-content: center; margin-right: 10px; vertical-align: 2px; }
-
-/* Dato grande */
+/* ===== Dato grande ===== */
 .dato-fila { display: flex; align-items: center; gap: 56px; min-height: 560px; }
-.dato-n { font-family: var(--font-display); font-weight: 800; font-size: 300px; line-height: .9; color: var(--rojo); }
-.dato-t { font-size: 40px; line-height: 1.25; }
-.dato-t small { display: block; font-size: 28px; color: var(--muted); margin-top: 16px; }
+.dato-n { font-family: var(--font-display); font-weight: 800; letter-spacing: -.05em; font-size: 240px; line-height: .9; color: var(--rojo); }
+.dato-t { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; font-size: 38px; line-height: 1.25; }
+.dato-t small { display: block; font-family: var(--font-body); font-weight: 400; letter-spacing: 0; font-size: 26px; color: var(--muted); margin-top: 16px; }
 
-/* Agenda: tres columnas sin tarjetas */
-.hoy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 44px; }
-.hoy > div { padding: 4px 34px 4px 30px; border-left: 5px solid var(--rojo); }
-.hoy > div + div { margin-left: 0; }
-.hoy .h-n { font-family: var(--font-mono); font-size: 24px; color: var(--rojo); font-weight: 600; }
-.hoy .h-t { font-family: var(--font-display); font-size: 56px; font-weight: 650; color: var(--bordo); line-height: 1.1; margin: 4px 0 10px; }
-.hoy .h-q { font-size: 32px; color: var(--muted); line-height: 1.3; }
+/* ===== Referencias ===== */
+.refs li { font-size: 24px; margin: 10px 0; }
 
-/* Movimiento discreto al avanzar con clic */
-.slidev-vclick-target.rise { transition: opacity .35s ease, transform .35s ease; }
-.slidev-vclick-target.rise.slidev-vclick-hidden { transform: translateY(16px); }
-.slidev-vclick-target.from-left { transition: opacity .35s ease, transform .35s ease; }
-.slidev-vclick-target.from-left.slidev-vclick-hidden { transform: translateX(-30px); }
-
-/* Transición propia entre diapositivas: acercamiento suave */
-.zoom-soft-enter-active, .zoom-soft-leave-active { transition: opacity .38s ease, transform .38s ease; }
-.zoom-soft-enter-from { opacity: 0; transform: scale(.965); }
-.zoom-soft-leave-to { opacity: 0; transform: scale(1.025); }
-
-/* Familias de diagramas */
+/* ===== Recetas de una clase (hilo del curso, familias de diagramas) ===== */
+.hilo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 40px; }
+.hilo > div { border-top: 5px solid var(--rojo); padding-top: 16px; }
+.hilo .h-n { font-family: var(--font-mono); font-size: 20px; color: var(--rojo); font-weight: 600; }
+.hilo .h-t { font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; font-size: 34px; line-height: 1.08; margin: 6px 0 12px; }
+.hilo .h-q { font-size: 24px; color: var(--muted); line-height: 1.3; }
 .fam li { transition: color .3s ease; }
 .fam li.usado { color: var(--rojo); font-weight: 700; }
-.fam h2 { margin-bottom: 4px; font-size: 46px; white-space: nowrap; }
-.fam ul { font-size: 38px; }
-.fam ul > li { margin: 14px 0; }
-.fam .fam-q { color: var(--muted); font-size: 31px; margin: 0 0 18px; }
-.fam .der { border-left: 4px solid #d9d4d6; padding-left: 52px; }
+.fam h2 { margin-bottom: 4px; font-size: 42px; white-space: nowrap; }
+.fam ul { font-size: 36px; }
+.fam .fam-q { color: var(--muted); font-size: 29px; margin: 0 0 18px; }
+.fam .der { border-left: 2px solid var(--linea); padding-left: 52px; }
 
-/* Hilo del curso: cuatro etapas en fila */
-.hilo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 40px; }
-.hilo > div { border-top: 6px solid var(--rojo); padding-top: 16px; }
-.hilo > div + div { border-top-color: var(--bordo); }
-.hilo .h-n { font-family: var(--font-mono); font-size: 20px; color: var(--rojo); font-weight: 600; }
-.hilo .h-t { font-family: var(--font-display); font-size: 36px; font-weight: 650; color: var(--bordo); line-height: 1.1; margin: 6px 0 12px; }
-.hilo .h-q { font-size: 25px; color: var(--muted); line-height: 1.3; }
-
-/* Bloques de código: fondo claro, legible con luz */
-.slidev-layout pre.shiki, .slidev-layout .slidev-code { background: var(--gris) !important; border-left: 6px solid var(--rosa-borde); border-radius: 8px; padding: 16px 20px !important; }
-
-/* Rótulo de crédito al pie de una diapositiva con material de terceros */
-.credito { position: absolute; left: 72px; bottom: 30px; font-size: 15px; color: var(--muted); }
-.credito a { color: var(--muted); border-bottom-width: 1px; }
-
-/* Código más chico cuando va al lado de un diagrama */
-.code-s .slidev-code, .code-s pre code { font-size: 21px !important; line-height: 1.4 !important; }
-.code-m .slidev-code, .code-m pre code { font-size: 23px !important; line-height: 1.4 !important; }
-
-/* Diagramas de estados */
-svg.uml .st { fill: #fbe9eb; stroke: #7a1f2b; stroke-width: 3.5; }
-svg.uml .st.hl { fill: #f6cfd5; stroke: #b4182d; }
-svg.uml .tr { fill: none; stroke: #3b3b3f; stroke-width: 3; }
-
-/* Tabla de roles de un patrón */
-.roles td:first-child { font-weight: 700; color: var(--bordo); white-space: nowrap; }
-.roles { font-size: 26px; }
-.cards.tight .big { font-size: 30px; }
-.cards.tight .card { font-size: 25px; padding: 14px 16px; }
-.cards.c4 > .card { min-width: 0; }
-
-/* Desafíos de práctica que abren un escenario en el simulador */
-.desafios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
-.slidev-layout a.desafio { display: flex; flex-direction: column; gap: 8px; border: 3px solid var(--rosa-borde); border-radius: 14px; padding: 18px 20px; background: var(--rosa); color: var(--ink); text-decoration: none; border-bottom-width: 3px; }
-.slidev-layout a.desafio:hover { background: #f6dfe2; }
-.desafio .d-n { font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--rojo); }
-.desafio .d-t { font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--bordo); line-height: 1.1; }
-.desafio .d-q { font-size: 25px; line-height: 1.3; }
+/* ===== Desafíos que abren el simulador ===== */
+.desafios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+.slidev-layout a.desafio { display: flex; flex-direction: column; gap: 6px; border: 2px solid var(--ink); border-radius: 12px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+.slidev-layout a.desafio:hover { border-color: var(--rojo); }
+.desafio .d-n { font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--rojo); }
+.desafio .d-t { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -.025em; line-height: 1.05; }
+.desafio .d-q { font-size: 21px; line-height: 1.3; color: var(--muted); }
 .desafio .d-q::after { content: ' Abrir →'; font-weight: 700; color: var(--rojo); white-space: nowrap; }
 .lbsim .panel .lead { font-size: 22px; }
+
+/* ===== Diagramas (SVG) ===== */
+svg.uml { width: 100%; height: auto; display: block; overflow: visible; }
+svg.uml text { font-family: var(--font-body); fill: var(--ink); }
+svg.uml .halo { stroke: var(--paper); stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; }
+svg.uml .t-name { font-size: 24px; font-weight: 700; }
+svg.uml .t-mem { font-size: 20px; }
+svg.uml .t-lbl { font-size: 20px; }
+svg.uml .t-mult { font-size: 22px; font-weight: 700; }
+svg.uml .t-cap { font-size: 24px; fill: var(--muted); }
+svg.uml .t-layer { font-size: 18px; font-style: italic; font-weight: 600; fill: var(--muted); }
+svg.uml .anota { font-family: var(--font-hand); font-weight: 700; font-size: 30px; fill: var(--rojo); }
+svg.uml .anota-l { fill: none; stroke: var(--rojo); stroke-width: 2; stroke-linecap: round; }
+svg.uml .st { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+svg.uml .st.hl { fill: var(--hl); stroke: var(--rojo); stroke-width: 2.6; }
+svg.uml .tr { fill: none; stroke: var(--ink); stroke-width: 2; }
+
+/* ===== Movimiento: revelado con clic ===== */
+/* Cada bloque que entra con v-click lleva class="rise". */
+.slidev-vclick-target.rise, .slidev-vclick-target.from-left {
+  transition: opacity .8s cubic-bezier(.16, 1, .3, 1), transform .8s cubic-bezier(.16, 1, .3, 1), filter .8s cubic-bezier(.16, 1, .3, 1);
+}
+.slidev-vclick-target.rise.slidev-vclick-hidden { transform: translateY(26px) scale(.985); filter: blur(6px); }
+.slidev-vclick-target.from-left.slidev-vclick-hidden { transform: translateX(-30px); filter: blur(6px); }
+svg .slidev-vclick-target.rise.slidev-vclick-hidden { transform: translateY(14px); filter: blur(3px); }
+
+/* Entrada escalonada de lo que no espera clic: class="rv1" … "rv5", en el orden de lectura */
+.rv1, .rv2, .rv3, .rv4, .rv5 { animation: ddsi-rv .8s cubic-bezier(.16, 1, .3, 1) both; }
+.rv1 { animation-delay: .05s; } .rv2 { animation-delay: .16s; } .rv3 { animation-delay: .27s; } .rv4 { animation-delay: .38s; } .rv5 { animation-delay: .49s; }
+@keyframes ddsi-rv { from { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ===== Transiciones entre diapositivas ===== */
+/* fade (de Slidev) por defecto; curtain en los divisores; zoom en el cierre; none para continuar un gráfico. */
+.curtain-enter-active { transition: clip-path .75s cubic-bezier(.7, 0, .3, 1); }
+.curtain-leave-active { transition: opacity .75s linear; }
+.curtain-enter-from { clip-path: inset(0 0 100% 0); }
+.curtain-enter-to { clip-path: inset(0 0 0 0); }
+.curtain-leave-to { opacity: 1; }
+.zoom-enter-active { transition: opacity .7s cubic-bezier(.16, 1, .3, 1), transform .7s cubic-bezier(.16, 1, .3, 1); }
+.zoom-leave-active { transition: opacity .5s ease; }
+.zoom-enter-from { opacity: 0; transform: scale(1.08); }
+.zoom-leave-to { opacity: 0; }
+/* Compatibilidad: zoom-soft de la versión anterior se comporta como fade. */
+.zoom-soft-enter-active, .zoom-soft-leave-active { transition: opacity .55s ease; }
+.zoom-soft-enter-from, .zoom-soft-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo-grilla, .croq, .croq *, .rv1, .rv2, .rv3, .rv4, .rv5, .sig .cur { animation: none !important; }
+  .slidev-vclick-target.rise.slidev-vclick-hidden, .slidev-vclick-target.from-left.slidev-vclick-hidden { transform: none; filter: none; }
+}

@@ -304,16 +304,17 @@ def secuencia(nombre, participantes, mensajes, activaciones=(), fragmentos=(), w
 
 
 def cluster(svg, key, x, y, w, h, nombre):
-    """LB-Cluster (notación del curso): N nodos con el mismo componente detrás de un balanceador."""
-    svg.boxes[key] = (x, y, w, h)
-    for d in (12, 6):
-        svg.add(f'<rect x="{x + d}" y="{y - d}" width="{w}" height="{h}" fill="#f7e6e7" stroke="{BORDE}" stroke-width="1.6"/>')
-    svg.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#rosa)" stroke="{BORDE}" stroke-width="2"/>')
-    cx, cy = x + 26, y + h / 2
-    svg.add(f'<circle cx="{cx}" cy="{cy}" r="15" fill="#fff" stroke="{BORDE}" stroke-width="1.6"/>')
-    svg.add(f'<path d="M{cx - 9} {cy} L{cx - 2} {cy} M{cx - 2} {cy} L{cx + 7} {cy - 7} M{cx - 2} {cy} L{cx + 8} {cy} M{cx - 2} {cy} L{cx + 7} {cy + 7}" stroke="{BORDE}" stroke-width="1.5" fill="none"/>')
-    svg.text(x + w / 2 + 16, cy - 4, "«LB-Cluster»", size=12, italic=True, anchor="middle", halo=False)
-    svg.text(x + w / 2 + 16, cy + 13, nombre, bold=True, size=14, anchor="middle", halo=False)
+    """LB-Cluster (notación del curso): un nodo con la anotación «LB-Cluster» arriba y el componente adentro.
+    Representa N nodos con el mismo componente detrás de un balanceador. (x, y, w, h) es el componente;
+    el nodo lo envuelve con 34 px arriba y 10 px a los costados y abajo."""
+    d, top, pad = 12, 34, 10
+    nx, ny, nw, nh = x - pad, y - top, w + 2 * pad, h + top + pad
+    svg.add(f'<path d="M{nx} {ny + d} L{nx + d} {ny} L{nx + nw + d} {ny} L{nx + nw + d} {ny + nh - d} L{nx + nw} {ny + nh} Z" fill="#cfe4f3" stroke="#5b8db0" stroke-width="1.8"/>')
+    svg.add(f'<path d="M{nx + nw} {ny + d} L{nx + nw + d} {ny}" stroke="#5b8db0" stroke-width="1.8"/>')
+    svg.add(f'<rect x="{nx}" y="{ny + d}" width="{nw}" height="{nh - d}" fill="url(#celeste)" stroke="#5b8db0" stroke-width="1.8"/>')
+    svg.text(nx + nw / 2, ny + d + 16, "LB-Cluster", size=12, italic=True, anchor="middle", halo=False)
+    componente(svg, key + "_c", x, y, w, h, nombre)
+    svg.boxes[key] = (nx, ny + d, nw, nh - d)
 
 
 def cliente(svg, key, x, y, w, h, nombre):

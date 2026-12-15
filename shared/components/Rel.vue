@@ -89,10 +89,10 @@ const lblPos = computed(() => {
     <path
       :d="d"
       fill="none"
-      stroke="#7a1f2b"
-      stroke-width="3.5"
+      stroke="var(--ink)"
+      stroke-width="2"
       stroke-linejoin="round"
-      :stroke-dasharray="dashed ? '12 9' : undefined"
+      :stroke-dasharray="dashed ? '8 6' : undefined"
       :marker-start="markerStart"
       :marker-end="markerEnd"
     />

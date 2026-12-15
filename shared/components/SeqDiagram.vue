@@ -77,7 +77,7 @@ const geom = (m: M, i: number) => {
   }
   return { self: false, d: `M${x1} ${y} L${x2} ${y}`, tx: (x1 + x2) / 2, ty: y - 14, y }
 }
-const dash = (m: M) => (m.kind === 'return' || m.kind === 'create' ? '12 9' : undefined)
+const dash = (m: M) => (m.kind === 'return' || m.kind === 'create' ? '8 6' : undefined)
 const frag = (f: F) => {
   const x1 = Math.min(px(f.p1), px(f.p2)) - 78
   const x2 = Math.max(px(f.p1), px(f.p2)) + 78
@@ -91,38 +91,38 @@ const frag = (f: F) => {
   <svg class="uml" :viewBox="`0 ${-top} ${w} ${hTotal + top}`" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker :id="`${uid}-a`" viewBox="0 0 26 26" refX="24" refY="13" markerWidth="26" markerHeight="26" orient="auto" markerUnits="userSpaceOnUse">
-        <path d="M3 3 L24 13 L3 23" fill="none" stroke="#3b3b3f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        <path d="M3 3 L24 13 L3 23" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
       </marker>
       <marker :id="`${uid}-af`" viewBox="0 0 26 26" refX="24" refY="13" markerWidth="26" markerHeight="26" orient="auto" markerUnits="userSpaceOnUse">
-        <path d="M3 3 L24 13 L3 23 Z" fill="#3b3b3f" stroke="#3b3b3f" stroke-width="3" stroke-linejoin="round" />
+        <path d="M3 3 L24 13 L3 23 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
       </marker>
     </defs>
 
     <!-- capa de cada participante -->
-    <text v-for="p in participants.filter((x) => x.layer)" :key="'l' + p.id" :x="px(p.id)" y="-10" text-anchor="middle" class="t-lbl" style="font-style: italic; fill: #b4182d; font-weight: 600">«{{ p.layer }}»</text>
+    <text v-for="p in participants.filter((x) => x.layer)" :key="'l' + p.id" :x="px(p.id)" y="-10" text-anchor="middle" class="t-lbl" style="font-style: italic; fill: var(--muted); font-size: 18px; font-weight: 600">«{{ p.layer }}»</text>
 
     <!-- líneas de vida y cabeceras -->
     <g v-for="p in participants" :key="p.id">
       <g v-if="!(p.id in created)">
         <template v-if="p.actor">
-          <circle :cx="px(p.id)" cy="14" r="11" fill="#fbe9eb" stroke="#7a1f2b" stroke-width="3.5" />
-          <path :d="`M${px(p.id)} 25 V52 M${px(p.id) - 22} 36 H${px(p.id) + 22} M${px(p.id)} 52 L${px(p.id) - 18} 76 M${px(p.id)} 52 L${px(p.id) + 18} 76`" fill="none" stroke="#7a1f2b" stroke-width="3.5" stroke-linecap="round" />
+          <circle :cx="px(p.id)" cy="14" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+          <path :d="`M${px(p.id)} 25 V52 M${px(p.id) - 22} 36 H${px(p.id) + 22} M${px(p.id)} 52 L${px(p.id) - 18} 76 M${px(p.id)} 52 L${px(p.id) + 18} 76`" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
           <text :x="px(p.id)" y="100" text-anchor="middle" class="t-name" :style="{ fontSize: labelSize + 'px' }">{{ p.label }}</text>
         </template>
         <template v-else>
-          <rect :x="px(p.id) - boxW / 2" y="6" :width="boxW" height="58" rx="8" fill="#fbe9eb" stroke="#7a1f2b" stroke-width="3.5" />
+          <rect :x="px(p.id) - boxW / 2" y="6" :width="boxW" height="58" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
           <text :x="px(p.id)" y="44" text-anchor="middle" class="t-name" :style="{ fontSize: headSize(p.label) + 'px' }">{{ p.label }}</text>
         </template>
       </g>
       <!-- la línea de vida de un objeto creado aparece junto con el mensaje que lo crea -->
-      <line v-if="p.id in created" v-click="click(created[p.id])" :x1="px(p.id)" :x2="px(p.id)" :y1="lifeline(p).y1" :y2="lifeline(p).y2" stroke="#6f6f6f" stroke-width="3" stroke-dasharray="11 9" />
-      <line v-else :x1="px(p.id)" :x2="px(p.id)" :y1="lifeline(p).y1" :y2="lifeline(p).y2" stroke="#6f6f6f" stroke-width="3" stroke-dasharray="11 9" />
+      <line v-if="p.id in created" v-click="click(created[p.id])" :x1="px(p.id)" :x2="px(p.id)" :y1="lifeline(p).y1" :y2="lifeline(p).y2" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="8 7" />
+      <line v-else :x1="px(p.id)" :x2="px(p.id)" :y1="lifeline(p).y1" :y2="lifeline(p).y2" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="8 7" />
     </g>
 
     <!-- fragmentos -->
     <g v-for="(f, i) in fragments" :key="'f' + i" v-click="click(f.from)">
-      <rect :x="frag(f).x1" :y="frag(f).y1" :width="frag(f).w" :height="frag(f).h" fill="none" stroke="#555" stroke-width="3" />
-      <path :d="`M${frag(f).x1} ${frag(f).y1} h96 v22 l-14 14 h-82 z`" fill="#f3e4e6" stroke="#555" stroke-width="3" />
+      <rect :x="frag(f).x1" :y="frag(f).y1" :width="frag(f).w" :height="frag(f).h" fill="none" stroke="var(--ink)" stroke-width="2" />
+      <path :d="`M${frag(f).x1} ${frag(f).y1} h96 v22 l-14 14 h-82 z`" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
       <text :x="frag(f).x1 + 12" :y="frag(f).y1 + 28" class="t-lbl" style="font-weight: 700">{{ f.op }}</text>
       <text v-if="f.guard" :x="frag(f).x1 + 112" :y="frag(f).y1 + 30" class="t-lbl" style="font-style: italic">{{ f.guard }}</text>
     </g>
@@ -132,27 +132,27 @@ const frag = (f: F) => {
       v-for="(a, i) in activations"
       :key="'a' + i"
       v-click="click(a.from)"
-      :x="px(a.p) - 9"
+      :x="px(a.p) - 6"
       :y="rowY(a.from) - 20"
-      width="18"
+      width="12"
       :height="rowY(a.to) - rowY(a.from) + 40"
-      fill="#f7e6e7"
-      stroke="#7a1f2b"
-      stroke-width="3"
+      fill="var(--paper)"
+      stroke="var(--ink)"
+      stroke-width="2"
     />
 
     <!-- mensajes -->
     <g v-for="(m, i) in messages" :key="'m' + i" v-click="click(i)">
       <!-- cabecera de un objeto creado -->
       <g v-if="m.kind === 'create'">
-        <rect :x="px(m.to) - boxW / 2" :y="rowY(i) - 31" :width="boxW" height="62" rx="8" fill="#fbe9eb" stroke="#7a1f2b" stroke-width="3.5" />
+        <rect :x="px(m.to) - boxW / 2" :y="rowY(i) - 31" :width="boxW" height="62" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
         <text :x="px(m.to)" :y="rowY(i) + 9" text-anchor="middle" class="t-name" :style="{ fontSize: headSize(participants.find((p) => p.id === m.to)?.label) + 'px' }">{{ participants.find((p) => p.id === m.to)?.label }}</text>
       </g>
       <path
         :d="geom(m, i).d"
         fill="none"
-        stroke="#3b3b3f"
-        stroke-width="3.5"
+        stroke="var(--ink)"
+        stroke-width="2"
         stroke-linejoin="round"
         :stroke-dasharray="dash(m)"
         :marker-end="m.kind === 'sync' || m.kind === undefined ? `url(#${uid}-af)` : `url(#${uid}-a)`"
@@ -174,7 +174,7 @@ const frag = (f: F) => {
         >{{ m.kind === 'create' ? '«create» ' : '' }}{{ m.text }}</text
       >
       <g v-if="m.destroy">
-        <path :d="`M${px(m.to) - 16} ${rowY(i) - 16} L${px(m.to) + 16} ${rowY(i) + 16} M${px(m.to) + 16} ${rowY(i) - 16} L${px(m.to) - 16} ${rowY(i) + 16}`" stroke="#b4182d" stroke-width="6" stroke-linecap="round" />
+        <path :d="`M${px(m.to) - 16} ${rowY(i) - 16} L${px(m.to) + 16} ${rowY(i) + 16} M${px(m.to) + 16} ${rowY(i) - 16} L${px(m.to) - 16} ${rowY(i) + 16}`" stroke="var(--rojo)" stroke-width="4" stroke-linecap="round" />
       </g>
     </g>
   </svg>

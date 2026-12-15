@@ -2,7 +2,7 @@
    Basado en css/theme.css de https://github.com/gastonprieto/presentacion-load-balancer */
 .lbsim {
   --sim-line: #d9d4d6;
-  --sim-panel: #faf8f8;
+  --sim-panel: var(--paper);
   --ok: #2f8f5b;
   --slow: #d29a12;
   --err: #b4182d;
@@ -15,12 +15,12 @@
   background:
     linear-gradient(rgba(59, 59, 63, .05) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(90deg, rgba(59, 59, 63, .05) 1px, transparent 1px) 0 0 / 28px 28px,
-    #fff;
+    var(--paper);
 }
 .lbsim .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .lbsim .hint {
   position: absolute; left: 14px; bottom: 10px; font: 15px var(--font-mono); color: var(--muted);
-  background: rgba(255, 255, 255, .9); padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--sim-line);
+  background: rgba(243, 239, 230, .92); padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--sim-line);
 }
 .lbsim .vel {
   position: absolute; right: 10px; top: 8px; display: flex; align-items: center; gap: 2px; font: 600 14px var(--font-mono);
@@ -39,17 +39,17 @@
 /* controles */
 .lbsim .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lbsim .btn {
-  font: 600 19px var(--font-body); color: var(--ink); cursor: pointer; background: #fff;
+  font: 600 19px var(--font-body); color: var(--ink); cursor: pointer; background: var(--paper);
   border: 2.5px solid var(--gris-borde); border-radius: 10px; padding: 6px 14px;
 }
 .lbsim .btn:hover { background: var(--gris); }
 .lbsim .btn:active { transform: scale(.97); }
-.lbsim .btn.primary { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.lbsim .btn.primary { background: var(--rojo); border-color: var(--rojo); color: var(--paper); }
 .lbsim .btn.danger { border-color: var(--rojo); color: var(--rojo); }
 .lbsim .btn.ghost { border-color: transparent; }
 .lbsim .seg { display: inline-flex; flex-wrap: wrap; border: 2.5px solid var(--gris-borde); border-radius: 11px; padding: 3px; gap: 3px; align-self: flex-start; }
 .lbsim .seg button { font: 600 18px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
-.lbsim .seg button.active { background: var(--bordo); color: #fff; }
+.lbsim .seg button.active { background: var(--ink); color: var(--paper); }
 .lbsim .slider-row { display: flex; align-items: center; gap: 10px; }
 .lbsim .slider-row input[type=range] { flex: 1; accent-color: var(--rojo); }
 .lbsim .rate-out { font: 700 19px var(--font-mono); color: var(--bordo); min-width: 96px; text-align: right; }
@@ -71,7 +71,7 @@
 .lbsim .stat.s-ok b { color: var(--ok); }
 .lbsim .stat.s-slow b, .lbsim .stat.s-p95 b { color: #9a6c00; }
 .lbsim .stat.s-err b, .lbsim .stat.s-errPct b { color: var(--err); }
-.lbsim .chart-box { position: relative; height: 150px; background: #fff; border: 2px solid var(--sim-line); border-radius: 10px; padding: 6px; }
+.lbsim .chart-box { position: relative; height: 150px; background: var(--paper); border: 2px solid var(--sim-line); border-radius: 10px; padding: 6px; }
 .lbsim .strip-box .strip { display: flex; gap: 2px; height: 20px; align-items: stretch; overflow: hidden; }
 .lbsim .strip i { flex: 0 0 2px; border-radius: 1px; background: var(--ok); }
 .lbsim .strip i.down { background: var(--err); }
@@ -84,19 +84,19 @@
 .netsim .link.off { stroke: var(--rojo); stroke-dasharray: 6 6; opacity: .5; }
 .netsim .link.redis-link { stroke: #d8a5b8; stroke-dasharray: 3 5; }
 .netsim .link.hb { stroke: #b9a5d4; stroke-dasharray: 2 6; }
-.netsim .node-box { fill: #fff; stroke: var(--gris-borde); stroke-width: 2.5; transition: fill .3s, stroke .3s; }
-.netsim .client .node-box { stroke: var(--c); fill: color-mix(in srgb, var(--c) 9%, #fff); }
+.netsim .node-box { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.netsim .client .node-box { stroke: var(--c); fill: color-mix(in srgb, var(--c) 9%, var(--paper)); }
 .netsim .lb .node-box { fill: var(--rosa); stroke: var(--bordo); }
-.netsim .lb.passive .node-box { fill: #fff; stroke: #a58b92; stroke-dasharray: 5 4; }
-.netsim .lb.down .node-box { fill: #fbe0e3; stroke: var(--rojo); stroke-dasharray: none; }
+.netsim .lb.passive .node-box { fill: var(--paper); stroke: var(--muted); stroke-dasharray: 5 4; }
+.netsim .lb.down .node-box { fill: var(--hl); stroke: var(--rojo); stroke-dasharray: none; }
 .netsim .redis .node-box { fill: #fcebf2; stroke: #c2185b; }
-.netsim .srv .node-box { fill: #eef4fa; stroke: var(--azul); }
+.netsim .srv .node-box { fill: var(--paper); stroke: var(--ink); }
 .netsim .srv.v2 .node-box { stroke: #0f7c86; fill: #e8f6f7; }
 .netsim .srv.draining .node-box { stroke: var(--slow); stroke-dasharray: 6 4; }
 .netsim .srv.unhealthy .node-box { stroke: #d26a12; }
 .netsim .srv.deploying .node-box { fill: #fdf5e0; stroke: var(--slow); }
-.netsim .srv.down .node-box { fill: #fbe0e3; stroke: var(--rojo); }
-.netsim .srv.data .node-box { fill: #e9f0f7; stroke: var(--azul); }
+.netsim .srv.down .node-box { fill: var(--hl); stroke: var(--rojo); }
+.netsim .srv.data .node-box { fill: var(--paper); stroke: var(--ink); }
 .netsim .srv.data.cache .node-box { fill: #fcebf2; stroke: #c2185b; }
 .netsim .link.db-link { stroke: #9db5cc; stroke-width: 1.5; stroke-dasharray: 3 5; }
 .netsim .srv.clickable { cursor: pointer; }
@@ -112,14 +112,14 @@
 .netsim .srv.down .t-sub { fill: var(--rojo); font-weight: 700; }
 .netsim .srv.deploying .t-sub { fill: #9a6c00; font-weight: 700; }
 .netsim .srv.draining .t-sub, .netsim .srv.unhealthy .t-sub { fill: #b25a0f; }
-.netsim .bar-bg { fill: #e6e2e3; }
+.netsim .bar-bg { fill: var(--linea); }
 .netsim .prog { fill: var(--slow); }
 .netsim .qsq { fill: #d26a12; }
-.netsim .chip { stroke: #fff; stroke-width: 2; }
+.netsim .chip { stroke: var(--paper); stroke-width: 2; }
 .netsim .pk { stroke: rgba(27, 27, 29, .25); stroke-width: 1.5; }
 .netsim .pk.hc { stroke: none; }
-.netsim .pop { font: 800 16px var(--font-mono); paint-order: stroke; stroke: #fff; stroke-width: 5px; pointer-events: none; }
-.netsim .banner rect { fill: rgba(255, 255, 255, .94); stroke-width: 2; }
+.netsim .pop { font: 800 16px var(--font-mono); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; pointer-events: none; }
+.netsim .banner rect { fill: rgba(243, 239, 230, .94); stroke-width: 2; }
 .netsim .banner text { font: 700 19px var(--font-body); }
 .netsim .vip rect { fill: #fdf5e0; stroke: var(--slow); stroke-width: 2; }
 .netsim .vip text { fill: #7a5600; font: 700 14px var(--font-mono); }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Genera apunte.pdf de una clase a partir de apunte.md (pasando por un .docx sobre la plantilla de la cátedra).
+"""Genera apunte.pdf de un tema a partir de apunte.md (pasando por un .docx sobre la plantilla de la cátedra).
 
 Usa como plantilla un documento final de la cátedra (shared/plantillas/catedra.docx):
 conserva portada, encabezado, pie "N de M", estilos y numeración, y reemplaza el cuerpo.
 
-Uso: python3 scripts/docx/build.py C01 [--doc practica] [--revisor "Nombre"] [--fecha "Diciembre 2026"]
+Uso: python3 scripts/docx/build.py unified-modeling-language  (o el comienzo del id, o el código: T2)
+    [--doc practica] [--revisor "Nombre"] [--fecha "Diciembre 2026"]
 Requiere: python-docx, LibreOffice (soffice), pdftotext, Node con playwright-chromium (figuras).
 """
 import argparse
@@ -351,9 +352,25 @@ def paginas_de(pdf, headings):
     return res
 
 
+def buscar_tema(q):
+    """temas/<id>: por id exacto, por código del cronograma (T2) o por el comienzo del id."""
+    import json
+
+    temas = os.path.join(ROOT, "temas")
+    if os.path.isdir(os.path.join(temas, q)):
+        return os.path.join(temas, q)
+    cron = json.load(open(os.path.join(ROOT, "cronograma.json"), encoding="utf8"))
+    for c in cron["clases"]:
+        for t in c["temas"]:
+            if t.get("codigo", "").lower() == q.lower() and os.path.isdir(os.path.join(temas, t["id"])):
+                return os.path.join(temas, t["id"])
+    dirs = sorted(glob.glob(os.path.join(temas, q + "*")))
+    return dirs[0] if dirs else None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("clase")
+    ap.add_argument("tema")
     ap.add_argument("--autor", default="Santino Lautaro Carrizo")
     ap.add_argument("--revisor", default="A definir")
     ap.add_argument("--fecha", default="Diciembre 2026")
@@ -361,10 +378,9 @@ def main():
     ap.add_argument("--titulo", default=None)
     args = ap.parse_args()
 
-    dirs = glob.glob(os.path.join(ROOT, "clases", args.clase + "*"))
-    if not dirs:
-        sys.exit("No existe la clase " + args.clase)
-    d = dirs[0]
+    d = buscar_tema(args.tema)
+    if not d:
+        sys.exit("No existe el tema " + args.tema)
     chromium = os.environ.get("CHROMIUM_PATH")
     fig = os.path.join(d, "figuras.py")
     if os.path.exists(fig):

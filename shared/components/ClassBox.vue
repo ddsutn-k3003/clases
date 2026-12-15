@@ -16,10 +16,10 @@ const props = withDefaults(
     abstract?: boolean
     obj?: boolean
     compact?: boolean
-    tone?: 'rosa' | 'gris' | 'azul'
+    tone?: string // 'gris' = secundario o externo (borde discontinuo); el resto no cambia nada
     hl?: boolean
   }>(),
-  { w: 280, attrs: () => [], methods: () => [], tone: 'rosa' },
+  { w: 280, attrs: () => [], methods: () => [], },
 )
 
 const X = computed(() => Number(props.x))
@@ -35,18 +35,13 @@ const reg = inject<Record<string, any>>('umlRegistry', {})
 reg[props.id ?? props.name] = computed(() => ({ x: X.value, y: Y.value, w: W.value, h: h.value }))
 
 const colors = computed(() =>
-  props.hl ? { fill: '#f6cfd5', stroke: '#b4182d' } :
-    ({
-      rosa: { fill: '#fbe9eb', stroke: '#7a1f2b' },
-      gris: { fill: '#f1efef', stroke: '#3b3b3f' },
-      azul: { fill: '#e3eef8', stroke: '#1f4e79' },
-    })[props.tone])
+  props.hl ? { fill: 'var(--hl)', stroke: 'var(--rojo)', sw: 2.6 } : { fill: 'var(--paper)', stroke: 'var(--ink)', sw: 2 })
 const member = (m: string) => ({ text: m.replace(/ \{static\}$/, ''), static: / \{static\}$/.test(m) })
 </script>
 
 <template>
   <g>
-    <rect :x="X" :y="Y" :width="W" :height="h" rx="8" :fill="colors.fill" :stroke="colors.stroke" stroke-width="3.5" />
+    <rect :x="X" :y="Y" :width="W" :height="h" rx="8" :fill="colors.fill" :stroke="colors.stroke" :stroke-width="colors.sw" :stroke-dasharray="tone === 'gris' ? '11 8' : undefined" />
     <text v-if="stereotype" :x="X + W / 2" :y="Y + 30" text-anchor="middle" class="t-mem" style="font-style: italic">«{{ stereotype }}»</text>
     <text
       :x="X + W / 2"
@@ -57,7 +52,7 @@ const member = (m: string) => ({ text: m.replace(/ \{static\}$/, ''), static: / 
       >{{ name }}</text
     >
     <template v-if="!compact">
-      <line :x1="X" :x2="X + W" :y1="Y + nameH" :y2="Y + nameH" :stroke="colors.stroke" stroke-width="3" />
+      <line :x1="X" :x2="X + W" :y1="Y + nameH" :y2="Y + nameH" :stroke="colors.stroke" stroke-width="2" />
       <text
         v-for="(a, i) in attrs"
         :key="'a' + i"
@@ -68,7 +63,7 @@ const member = (m: string) => ({ text: m.replace(/ \{static\}$/, ''), static: / 
         >{{ member(a).text }}</text
       >
       <template v-if="!obj">
-        <line :x1="X" :x2="X + W" :y1="Y + nameH + attrsH" :y2="Y + nameH + attrsH" :stroke="colors.stroke" stroke-width="3" />
+        <line :x1="X" :x2="X + W" :y1="Y + nameH + attrsH" :y2="Y + nameH + attrsH" :stroke="colors.stroke" stroke-width="2" />
         <text
           v-for="(m, i) in methods"
           :key="'m' + i"

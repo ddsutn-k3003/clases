@@ -14,9 +14,9 @@
 
   const C = {
     req: '#6b9bd1', ok: '#2f8f5b', slow: '#d29a12', err: '#b4182d',
-    hc: '#7b5aa6', redis: '#c2185b', db: '#1f4e79', text: '#1b1b1d', muted: '#5a5557'
+    hc: '#7b5aa6', redis: '#c2185b', db: '#14120e', text: '#14120e', muted: '#54504a'
   };
-  const CLIENT_COLORS = ['#1f4e79', '#b4182d', '#2f8f5b', '#d29a12', '#7b5aa6', '#0f7c86'];
+  const CLIENT_COLORS = ['#14120e', '#b4182d', '#2f8f5b', '#d29a12', '#7b5aa6', '#0f7c86'];
   const LOST = { lost: true };
 
   const ALGO_NAMES = {
